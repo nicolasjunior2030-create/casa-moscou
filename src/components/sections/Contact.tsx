@@ -1,9 +1,6 @@
-import { motion } from 'motion/react'
-import { Clock, MapPin, MessageCircle } from 'lucide-react'
-import type { ComponentType, ReactNode } from 'react'
-import { InstagramIcon } from '../ui/InstagramIcon'
 import { getInstagramUrl, getWhatsappNumber, siteConfig } from '../../config/site'
-import { SectionHeading } from '../ui/SectionHeading'
+import { ButtonLink } from '../ui/Button'
+import { Reveal } from '../ui/Reveal'
 
 function formatPhone(digits: string) {
   const m = digits.match(/^55(\d{2})(\d{4,5})(\d{4})$/)
@@ -14,87 +11,77 @@ export function Contact() {
   const whatsapp = getWhatsappNumber()
   const instagram = getInstagramUrl()
   const handle = siteConfig.instagramHandle.replace(/^@/, '')
+  const pending = [
+    !instagram && 'Instagram',
+    !siteConfig.address.length && 'endereço',
+    !siteConfig.openingHours.length && 'horários',
+  ].filter(Boolean) as string[]
 
   return (
-    <section id="contato" className="relative overflow-hidden bg-espresso py-24 text-cream sm:py-32">
-      <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_0%,rgb(184_147_90/0.18),transparent_60%)]" />
-      <div className="container-luxe relative flex flex-col gap-14">
-        <SectionHeading tone="light" eyebrow="Contato" title="Fale com a casa" intro="Canais oficiais de atendimento da Casa Moscou." />
+    <section id="contato" className="border-t border-sand py-16 sm:py-24">
+      <div className="wrap grid gap-10 md:grid-cols-2 md:gap-16">
+        <Reveal>
+          <h2 className="serif text-5xl">Contato</h2>
+          {whatsapp && (
+            <ButtonLink href={`https://wa.me/${whatsapp}`} target="_blank" rel="noopener noreferrer" className="mt-8">
+              Chamar no WhatsApp
+            </ButtonLink>
+          )}
+        </Reveal>
 
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <ContactCard index={0} icon={MessageCircle} title="WhatsApp">
-            {whatsapp ? (
-              <a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noopener noreferrer" className="underline-offset-4 hover:text-gold-light hover:underline">
-                {formatPhone(whatsapp)}
-              </a>
-            ) : (
-              <Pending />
+        <Reveal delay={0.1}>
+          <dl className="flex flex-col">
+            <Row term="WhatsApp">
+              {whatsapp ? (
+                <a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noopener noreferrer" className="underline-offset-4 hover:underline">
+                  {formatPhone(whatsapp)}
+                </a>
+              ) : (
+                <span className="text-taupe">Em breve</span>
+              )}
+            </Row>
+            {instagram && (
+              <Row term="Instagram">
+                <a href={instagram} target="_blank" rel="noopener noreferrer" className="underline-offset-4 hover:underline">
+                  @{handle}
+                </a>
+              </Row>
             )}
-          </ContactCard>
-
-          <ContactCard index={1} icon={InstagramIcon} title="Instagram">
-            {instagram ? (
-              <a href={instagram} target="_blank" rel="noopener noreferrer" className="underline-offset-4 hover:text-gold-light hover:underline">
-                @{handle}
-              </a>
-            ) : (
-              <Pending />
+            {siteConfig.address.length > 0 && (
+              <Row term="Endereço">
+                <address className="not-italic">
+                  {siteConfig.address.map((l) => (
+                    <span key={l} className="block">{l}</span>
+                  ))}
+                </address>
+              </Row>
             )}
-          </ContactCard>
-
-          <ContactCard index={2} icon={MapPin} title="Endereço">
-            {siteConfig.address.length ? (
-              <address className="not-italic">
-                {siteConfig.address.map((l) => (
-                  <span key={l} className="block">{l}</span>
-                ))}
-              </address>
-            ) : (
-              <Pending />
-            )}
-          </ContactCard>
-
-          <ContactCard index={3} icon={Clock} title="Horários">
-            {siteConfig.openingHours.length ? (
-              <dl className="flex flex-col gap-1">
+            {siteConfig.openingHours.length > 0 && (
+              <Row term="Horários">
                 {siteConfig.openingHours.map((h) => (
-                  <div key={h.days}>
-                    <dt className="text-sand/60">{h.days}</dt>
-                    <dd>{h.hours}</dd>
-                  </div>
+                  <span key={h.days} className="block">
+                    {h.days}: {h.hours}
+                  </span>
                 ))}
-              </dl>
-            ) : (
-              <Pending />
+              </Row>
             )}
-          </ContactCard>
-        </div>
+          </dl>
+          {pending.length > 0 && (
+            <p className="mt-4 text-sm text-taupe">
+              {pending.join(', ').replace(/^./, (c) => c.toUpperCase())}: em breve.
+            </p>
+          )}
+        </Reveal>
       </div>
     </section>
   )
 }
 
-function Pending() {
-  return <span className="text-sand/45">Informação em breve</span>
-}
-
-function ContactCard({ icon: Icon, title, children, index }: { icon: ComponentType<{ size?: number; strokeWidth?: number }>; title: string; children: ReactNode; index: number }) {
+function Row({ term, children }: { term: string; children: React.ReactNode }) {
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 28 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '-10%' }}
-      transition={{ duration: 0.8, delay: index * 0.08, ease: [0.22, 1, 0.36, 1] }}
-      whileHover={{ y: -4 }}
-      className="group flex flex-col gap-5 rounded-2xl border border-cream/10 bg-cream/[0.03] p-7 transition-colors hover:border-gold/40"
-    >
-      <span className="grid h-12 w-12 place-items-center rounded-full border border-gold/40 text-gold-light transition-colors group-hover:bg-gold group-hover:text-espresso">
-        <Icon size={20} strokeWidth={1.5} />
-      </span>
-      <div>
-        <h3 className="eyebrow text-gold">{title}</h3>
-        <div className="mt-2 text-[0.95rem] leading-relaxed text-sand/90">{children}</div>
-      </div>
-    </motion.div>
+    <div className="flex flex-col gap-1 border-b border-sand py-4 sm:flex-row sm:gap-6">
+      <dt className="label w-28 shrink-0 pt-1">{term}</dt>
+      <dd className="text-[1.05rem]">{children}</dd>
+    </div>
   )
 }

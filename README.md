@@ -23,7 +23,6 @@ npm run dev                  # http://localhost:5173
 | `npm run preview` | Serve o build de produção localmente |
 | `npm test` | Testes unitários (carrinho, cálculos, WhatsApp, validação, segurança da chave) |
 | `npm run lint` | Linter |
-| `npm run generate:art` | Regenera as ilustrações SVG dos produtos |
 
 ## 2. Banco de dados (Supabase)
 
@@ -33,6 +32,7 @@ Os arquivos SQL estão em `supabase/migrations/`:
 |---|---|
 | `20261202000100_schema.sql` | Tabelas `categories` e `products`, índices, RLS, políticas e permissões |
 | `20261202000200_seed_menu.sql` | Cardápio oficial (categorias, produtos e preços) |
+| `20261202000300_remove_illustrations.sql` | Remove as ilustrações provisórias (produtos sem imagem até haver fotos) |
 
 ### Tabelas
 
@@ -46,7 +46,7 @@ Os arquivos SQL estão em `supabase/migrations/`:
 ### Configurar em um projeto novo
 
 1. Crie um projeto em <https://supabase.com/dashboard>.
-2. Abra **SQL Editor** e execute, nesta ordem, `20261202000100_schema.sql` e `20261202000200_seed_menu.sql`. Os dois arquivos podem ser executados de novo sem duplicar dados.
+2. Abra **SQL Editor** e execute os arquivos na ordem do nome. Os dois arquivos podem ser executados de novo sem duplicar dados.
    - Com a CLI do Supabase: `supabase link --project-ref SEU_REF` e depois `supabase db push`.
 3. Em **Project Settings → API**, copie a **Project URL** e a **Publishable key** (ou a chave legada **anon**) para o `.env.local`.
 
@@ -63,7 +63,7 @@ update public.products set price = <VALOR> where slug = 'banana-caramelizada';
 -- Marcar um produto como indisponível
 update public.products set available = false where slug = 'churros';
 
--- Trocar a ilustração por uma fotografia oficial
+-- Adicionar a fotografia oficial de um produto
 update public.products set image_url = 'https://.../churros.jpg' where slug = 'churros';
 ```
 
@@ -136,7 +136,7 @@ openingHours: [],        // [{ days: '...', hours: '...' }]
 
 ## 7. Imagens dos produtos
 
-As imagens atuais são **ilustrações vetoriais exclusivas** (`public/images/products/*.svg`, geradas por `scripts/generate-art.mjs`). Cada produto tem a sua, e elas mostram apenas o que consta na descrição oficial. São provisórias: para usar as **fotografias oficiais**, basta atualizar `products.image_url` no banco (seção 2). As ilustrações do hero e da seção "A Casa" são estáticas e ficam em `Hero.tsx` e `About.tsx`.
+Os produtos ainda não têm fotografia: o cardápio é exibido só com tipografia, como um cardápio impresso. Quando houver fotos oficiais, preencha `products.image_url` (URL `https://`, por exemplo do Supabase Storage) e a foto aparece ao lado do item automaticamente.
 
 ## 8. Estrutura
 
@@ -148,17 +148,18 @@ src/
   context/                  ← estado do carrinho (persistido no localStorage)
   hooks/                    ← useMenu, useLockBody
   components/
-    layout/                 ← Header, menu mobile, IntroLoader, ScrollProgress, Footer
-    sections/               ← Hero, Marquee, MenuSection, About, Contact
-    menu/                   ← ProductCard, ProductImage
+    layout/                 ← Header (com menu mobile), Footer
+    sections/               ← Hero, MenuSection, About, Contact
+    menu/                   ← MenuItem, ProductImage
     cart/                   ← CartDrawer, CartFeedback (aviso + barra mobile)
-    ui/                     ← Button, Logo, Reveal, SectionHeading, ícones
+    ui/                     ← Button, Logo, Reveal
 supabase/migrations/        ← SQL do banco
-scripts/generate-art.mjs    ← gerador das ilustrações
 ```
 
 ## 9. Animações e acessibilidade
 
-As animações usam Motion: abertura com monograma, revelação de títulos palavra por palavra, imagens com efeito de cortina, parallax discreto, cards com hover e microinterações, menu mobile com abertura circular, carrinho em gaveta e barra de progresso de rolagem.
+Animações discretas com Motion: entrada suave das seções, menu mobile, gaveta do carrinho, contador e botões com resposta ao toque. Com a preferência **"reduzir movimento"** do sistema, elas são desligadas (`MotionConfig reducedMotion="user"`). O site tem navegação por teclado, foco visível, Esc para fechar o carrinho, foco preso dentro do carrinho, link "pular para o cardápio" e alvos de toque de pelo menos 44 px.
 
-Com a preferência **"reduzir movimento"** ativada no sistema, a abertura é pulada e as animações de deslocamento são desligadas (`MotionConfig reducedMotion="user"`). O site também tem navegação por teclado, foco visível, Esc para fechar painéis, foco preso dentro do carrinho, link "pular para o cardápio" e alvos de toque de pelo menos 44 px.
+## 10. Publicação
+
+O site é publicado no **GitHub Pages** pelo workflow `.github/workflows/deploy.yml` a cada envio para `main` (testes + build + deploy): https://nicolasjunior2030-create.github.io/casa-moscou/

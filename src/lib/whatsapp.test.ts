@@ -11,8 +11,8 @@ describe('WhatsApp', () => {
 
   it('gera mensagem com produtos, quantidades, preços e total', () => {
     const msg = buildOrderMessage(items)
-    expect(msg).toContain('2x Churros — R$ 20,00 (subtotal R$ 40,00)')
-    expect(msg).toContain('1x Hambúrguer — R$ 14,00')
+    expect(msg).toContain('2x Churros: R$ 20,00 (subtotal R$ 40,00)')
+    expect(msg).toContain('1x Hambúrguer: R$ 14,00')
     expect(msg).toContain('*Total: R$ 54,00*')
   })
 

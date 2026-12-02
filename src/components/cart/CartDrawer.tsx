@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { AlertCircle, Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react'
+import { AlertCircle, Minus, Plus, Trash2, X } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { getWhatsappNumber, siteConfig } from '../../config/site'
 import { useCart } from '../../context/cart-context'
@@ -71,16 +71,15 @@ export function CartDrawer() {
           >
             <header className="flex items-center justify-between border-b border-sand px-6 py-5">
               <div>
-                <p className="eyebrow">Seu pedido</p>
-                <h2 id="cart-title" className="font-display text-3xl text-espresso">
-                  Carrinho <span className="text-lg text-taupe">({summary.count})</span>
+                <h2 id="cart-title" className="serif text-3xl">
+                  Seu pedido <span className="text-lg text-taupe">({summary.count})</span>
                 </h2>
               </div>
               <motion.button
                 whileTap={{ scale: 0.9 }}
                 onClick={close}
                 aria-label="Fechar carrinho"
-                className="grid h-12 w-12 place-items-center rounded-full border border-sand text-espresso hover:border-gold"
+                className="grid h-11 w-11 place-items-center text-espresso hover:bg-cream-2"
               >
                 <X size={20} />
               </motion.button>
@@ -88,13 +87,10 @@ export function CartDrawer() {
 
             {items.length === 0 ? (
               <div className="flex flex-1 flex-col items-center justify-center gap-5 px-8 text-center">
-                <span className="grid h-20 w-20 place-items-center rounded-full border border-gold/40 text-gold-dark">
-                  <ShoppingBag size={28} strokeWidth={1.4} />
-                </span>
-                <p className="font-display text-2xl text-espresso">Seu carrinho está vazio</p>
-                <p className="text-sm text-brown">Explore o cardápio e adicione seus favoritos.</p>
+                                <p className="serif text-2xl">Seu pedido está vazio</p>
+                <p className="text-sm text-brown">Adicione itens pelo cardápio.</p>
                 <Button
-                  variant="dark"
+                  variant="solid"
                   onClick={() => {
                     close()
                     document.getElementById('cardapio')?.scrollIntoView({ behavior: 'smooth' })
@@ -120,10 +116,10 @@ export function CartDrawer() {
                           className="flex gap-4 overflow-hidden border-b border-sand/70 py-4"
                           data-testid="cart-item"
                         >
-                          <ProductImage src={item.imageUrl} alt="" className="h-20 w-20 shrink-0 rounded-xl object-cover" />
+                          <ProductImage src={item.imageUrl} alt="" className="h-16 w-16 shrink-0 rounded-[3px] object-cover" />
                           <div className="flex min-w-0 flex-1 flex-col gap-2">
                             <div className="flex items-start justify-between gap-2">
-                              <p className="font-display text-xl leading-tight text-espresso">{item.name}</p>
+                              <p className="serif text-xl leading-tight">{item.name}</p>
                               <button
                                 onClick={() => cart.remove(item.productId)}
                                 aria-label={`Remover ${item.name}`}
@@ -158,7 +154,7 @@ export function CartDrawer() {
                                   <Plus size={14} />
                                 </QtyButton>
                               </div>
-                              <span className="font-display text-xl text-espresso" data-testid="line-total">
+                              <span className="serif text-xl" data-testid="line-total">
                                 {sub === null ? '—' : formatBRL(sub)}
                               </span>
                             </div>
@@ -180,8 +176,8 @@ export function CartDrawer() {
                       <dd data-testid="subtotal">{formatBRL(summary.subtotal)}</dd>
                     </div>
                     <div className="mt-1 flex items-baseline justify-between">
-                      <dt className="eyebrow">Total</dt>
-                      <dd className="font-display text-3xl text-espresso" data-testid="total">
+                      <dt className="label">Total</dt>
+                      <dd className="serif text-3xl" data-testid="total">
                         {formatBRL(summary.total)}
                       </dd>
                     </div>
@@ -200,7 +196,7 @@ export function CartDrawer() {
                   )}
 
                   <Button
-                    variant="gold"
+                    variant="solid"
                     className="w-full"
                     onClick={checkout}
                     disabled={!phone || !summary.canCheckout}
@@ -208,7 +204,7 @@ export function CartDrawer() {
                   >
                     Finalizar pelo WhatsApp
                   </Button>
-                  <button onClick={cart.clear} className="mx-auto py-2 text-xs uppercase tracking-[0.2em] text-taupe hover:text-espresso">
+                  <button onClick={cart.clear} className="mx-auto py-2 text-sm text-taupe underline-offset-4 hover:text-espresso hover:underline">
                     Esvaziar carrinho
                   </button>
                 </footer>
@@ -237,8 +233,8 @@ function QtyButton({ label, onClick, disabled, children }: { label: string; onCl
 
 function Notice({ children }: { children: React.ReactNode }) {
   return (
-    <p role="status" className="flex gap-2 rounded-xl border border-gold/40 bg-gold/10 p-3 text-xs leading-relaxed text-cocoa">
-      <AlertCircle size={16} className="mt-0.5 shrink-0 text-gold-dark" />
+    <p role="status" className="flex gap-2 rounded-[3px] bg-cream-2 p-3 text-[0.82rem] leading-relaxed text-cocoa">
+      <AlertCircle size={16} className="mt-0.5 shrink-0 text-brown" />
       <span>{children}</span>
     </p>
   )

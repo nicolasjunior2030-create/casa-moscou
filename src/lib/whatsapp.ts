@@ -6,7 +6,7 @@ export function buildOrderMessage(items: CartItem[], storeName = 'CASA MOSCOU'):
   const lines = items.map((i) => {
     const unit = i.unitPrice === null ? 'Consultar preço' : formatBRL(i.unitPrice)
     const sub = lineTotal(i)
-    return `• ${i.quantity}x ${i.name} — ${unit}${sub !== null && i.quantity > 1 ? ` (subtotal ${formatBRL(sub)})` : ''}`
+    return `• ${i.quantity}x ${i.name}: ${unit}${sub !== null && i.quantity > 1 ? ` (subtotal ${formatBRL(sub)})` : ''}`
   })
   return [
     `Olá, ${storeName}! Gostaria de fazer um pedido:`,

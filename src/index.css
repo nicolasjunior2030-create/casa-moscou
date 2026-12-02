@@ -1,58 +1,46 @@
 @import 'tailwindcss';
 
 @theme {
-  --color-cream: #f7f1e7;
-  --color-cream-2: #efe6d6;
-  --color-sand: #e3d4bd;
-  --color-beige: #cdb79a;
-  --color-taupe: #9a8268;
-  --color-brown: #6b4a33;
-  --color-cocoa: #3b2a20;
-  --color-espresso: #1e1510;
-  --color-ink: #140d09;
-  --color-gold: #b8935a;
-  --color-gold-light: #dcc08b;
-  --color-gold-dark: #8f6d3b;
+  --color-cream: #f4ede1;
+  --color-cream-2: #ebe2d3;
+  --color-sand: #dacdb6;
+  --color-beige: #c9b89c;
+  --color-taupe: #85725f;
+  --color-brown: #6a4a34;
+  --color-cocoa: #3a2a20;
+  --color-espresso: #2a1e16;
+  --color-ink: #1d150f;
+  --color-gold: #a8844f;
+  --color-gold-light: #cfb17c;
+  --color-gold-dark: #85663a;
 
   --font-display: 'Cormorant Garamond', 'Times New Roman', serif;
   --font-sans: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
-
-  --ease-luxe: cubic-bezier(0.22, 1, 0.36, 1);
-  --shadow-card: 0 1px 2px rgb(30 21 16 / 0.06), 0 12px 32px -12px rgb(30 21 16 / 0.18);
-  --shadow-lift: 0 2px 4px rgb(30 21 16 / 0.06), 0 24px 48px -16px rgb(30 21 16 / 0.28);
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
-    scroll-padding-top: 5rem;
+    scroll-padding-top: 4.5rem;
     -webkit-tap-highlight-color: transparent;
   }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
   }
   body {
-    @apply bg-cream font-sans text-cocoa antialiased;
+    @apply bg-cream font-sans text-espresso antialiased;
     overflow-x: clip;
-    text-rendering: optimizeLegibility;
   }
-  ::selection { @apply bg-gold/30 text-espresso; }
-  :focus-visible { outline: 2px solid var(--color-gold); outline-offset: 3px; border-radius: 4px; }
+  ::selection { @apply bg-gold/25 text-espresso; }
+  :focus-visible { outline: 2px solid var(--color-gold-dark); outline-offset: 3px; border-radius: 2px; }
   button { cursor: pointer; }
   button:disabled { cursor: not-allowed; }
 }
 
 @layer components {
-  .container-luxe { @apply mx-auto w-full max-w-6xl px-5 sm:px-8; }
-  .eyebrow { @apply font-sans text-[0.7rem] font-semibold uppercase tracking-[0.32em] text-gold-dark; }
-  .display { @apply font-display font-medium leading-[0.95] tracking-[-0.01em]; }
-  .hairline { background: linear-gradient(90deg, transparent, var(--color-gold), transparent); height: 1px; }
-  .paper {
-    background-image:
-      radial-gradient(circle at 20% 10%, rgb(255 255 255 / 0.6), transparent 40%),
-      radial-gradient(circle at 80% 90%, rgb(220 192 139 / 0.12), transparent 45%);
-  }
+  .wrap { @apply mx-auto w-full max-w-5xl px-5 sm:px-8; }
+  .serif { @apply font-display font-medium; }
+  .label { @apply text-[0.72rem] font-semibold uppercase tracking-[0.14em] text-taupe; }
+  /* Pontilhado entre o nome e o preço, como em cardápio impresso */
+  .leader { @apply mx-2 min-w-6 flex-1 translate-y-[-0.3em] border-b border-dotted border-taupe/60; }
 }
-
-/* Ornamento em losango usado nos títulos */
-.diamond { width: 6px; height: 6px; transform: rotate(45deg); background: var(--color-gold); display: inline-block; }

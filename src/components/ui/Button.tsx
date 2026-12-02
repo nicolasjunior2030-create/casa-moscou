@@ -1,53 +1,32 @@
 import { motion, type HTMLMotionProps } from 'motion/react'
 import type { ReactNode } from 'react'
 
-type Variant = 'gold' | 'outline-light' | 'outline-dark' | 'dark'
+type Variant = 'solid' | 'outline' | 'solid-light' | 'outline-light'
 
 const styles: Record<Variant, string> = {
-  gold: 'bg-gold text-espresso hover:bg-gold-light shadow-[0_10px_30px_-10px_rgb(184_147_90/0.7)]',
-  'outline-light': 'border border-cream/40 text-cream hover:border-gold-light hover:text-gold-light',
-  'outline-dark': 'border border-espresso/25 text-espresso hover:border-gold-dark hover:text-gold-dark',
-  dark: 'bg-espresso text-cream hover:bg-cocoa',
+  solid: 'bg-espresso text-cream hover:bg-cocoa',
+  outline: 'border border-espresso/70 text-espresso hover:bg-espresso hover:text-cream',
+  'solid-light': 'bg-cream text-espresso hover:bg-white',
+  'outline-light': 'border border-cream/60 text-cream hover:bg-cream hover:text-espresso',
 }
 
 const base =
-  'group relative inline-flex min-h-12 items-center justify-center gap-2.5 overflow-hidden whitespace-nowrap rounded-full px-7 text-[0.78rem] font-semibold uppercase tracking-[0.16em] transition-colors duration-300 disabled:opacity-45'
+  'inline-flex min-h-12 items-center justify-center gap-2 whitespace-nowrap rounded-[3px] px-6 text-[0.95rem] font-medium transition-colors duration-200 disabled:opacity-40'
 
-type ButtonProps = HTMLMotionProps<'button'> & { variant?: Variant; children: ReactNode }
-type LinkProps = HTMLMotionProps<'a'> & { variant?: Variant; children: ReactNode }
+const tap = { scale: 0.98 }
 
-const tap = { scale: 0.97 }
-const hover = { y: -2 }
-
-export function Button({ variant = 'gold', className = '', children, ...rest }: ButtonProps) {
+export function Button({ variant = 'solid', className = '', children, ...rest }: HTMLMotionProps<'button'> & { variant?: Variant; children: ReactNode }) {
   return (
-    <motion.button
-      whileTap={rest.disabled ? undefined : tap}
-      whileHover={rest.disabled ? undefined : hover}
-      className={`${base} ${styles[variant]} ${className}`}
-      {...rest}
-    >
-      <Shine />
+    <motion.button whileTap={rest.disabled ? undefined : tap} className={`${base} ${styles[variant]} ${className}`} {...rest}>
       {children}
     </motion.button>
   )
 }
 
-export function ButtonLink({ variant = 'gold', className = '', children, ...rest }: LinkProps) {
+export function ButtonLink({ variant = 'solid', className = '', children, ...rest }: HTMLMotionProps<'a'> & { variant?: Variant; children: ReactNode }) {
   return (
-    <motion.a whileTap={tap} whileHover={hover} className={`${base} ${styles[variant]} ${className}`} {...rest}>
-      <Shine />
+    <motion.a whileTap={tap} className={`${base} ${styles[variant]} ${className}`} {...rest}>
       {children}
     </motion.a>
-  )
-}
-
-/** Brilho que atravessa o botão no hover. */
-function Shine() {
-  return (
-    <span
-      aria-hidden="true"
-      className="pointer-events-none absolute inset-y-0 -left-full w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 ease-[var(--ease-luxe)] group-hover:translate-x-[400%] motion-reduce:hidden"
-    />
   )
 }

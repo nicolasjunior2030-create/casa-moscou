@@ -1,13 +1,11 @@
-import { AnimatePresence, LayoutGroup, motion } from 'motion/react'
-import { AlertTriangle, RefreshCw, Search, X } from 'lucide-react'
+import { AnimatePresence } from 'motion/react'
+import { RefreshCw, Search, X } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { useCart } from '../../context/cart-context'
 import { useMenu } from '../../hooks/useMenu'
 import { normalize } from '../../lib/format'
-import { ProductCard, ProductCardSkeleton } from '../menu/ProductCard'
+import { MenuItem } from '../menu/MenuItem'
 import { Button } from '../ui/Button'
-import { Reveal } from '../ui/Reveal'
-import { SectionHeading } from '../ui/SectionHeading'
 
 const ALL = 'all'
 
@@ -17,102 +15,86 @@ export function MenuSection() {
   const [active, setActive] = useState<string>(ALL)
   const [query, setQuery] = useState('')
 
-  // Sincroniza o carrinho salvo com preços/disponibilidade atuais do banco.
+  // Atualiza o carrinho salvo com preços e disponibilidade atuais do banco.
   useEffect(() => {
     if (state.status === 'ready') sync(state.products)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state])
 
-  const categories = useMemo(() => (state.status === 'ready' ? state.categories : []), [state])
-  const categoryName = useMemo(() => new Map(categories.map((c) => [c.id, c.name])), [categories])
-
-  const filtered = useMemo(() => {
+  const groups = useMemo(() => {
     if (state.status !== 'ready') return []
     const q = normalize(query)
-    const order = new Map(state.categories.map((c) => [c.id, c.display_order]))
-    return state.products
-      .filter((p) => active === ALL || p.category_id === active)
-      .filter((p) => !q || normalize(`${p.name} ${p.description ?? ''} ${categoryName.get(p.category_id) ?? ''}`).includes(q))
-      .sort((a, b) => (order.get(a.category_id) ?? 0) - (order.get(b.category_id) ?? 0) || a.display_order - b.display_order)
-  }, [state, active, query, categoryName])
+    return state.categories
+      .filter((c) => active === ALL || c.id === active)
+      .map((c) => ({
+        category: c,
+        products: state.products
+          .filter((p) => p.category_id === c.id)
+          .filter((p) => !q || normalize(`${p.name} ${p.description ?? ''} ${c.name}`).includes(q))
+          .sort((a, b) => a.display_order - b.display_order),
+      }))
+      .filter((g) => g.products.length > 0)
+  }, [state, active, query])
+
+  const total = groups.reduce((n, g) => n + g.products.length, 0)
 
   return (
-    <section id="cardapio" className="paper relative bg-cream py-24 sm:py-32">
-      <div className="container-luxe flex flex-col gap-12">
-        <SectionHeading
-          eyebrow="Cardápio"
-          title="Nosso cardápio"
-          intro="Escolha por categoria ou pesquise pelo nome. Adicione ao carrinho e finalize o pedido pelo WhatsApp."
-        />
+    <section id="cardapio" className="bg-cream pb-16 pt-6 sm:pb-24 sm:pt-10">
+      <div className="mx-auto w-full max-w-2xl px-5 sm:px-8">
+        <h2 className="serif text-center text-5xl sm:text-6xl">Cardápio</h2>
 
-        <Reveal delay={0.1} className="flex flex-col items-center gap-5">
-          <label className="relative w-full max-w-md">
+        <div className="mt-10 flex flex-col gap-6">
+          <label className="relative block">
             <span className="sr-only">Pesquisar produtos</span>
-            <Search size={18} className="pointer-events-none absolute left-5 top-1/2 -translate-y-1/2 text-taupe" />
+            <Search size={18} className="pointer-events-none absolute left-0 top-1/2 -translate-y-1/2 text-taupe" />
             <input
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value.slice(0, 60))}
-              placeholder="Pesquisar no cardápio…"
-              className="h-14 w-full rounded-full border border-sand bg-white/80 pl-12 pr-12 text-[0.95rem] text-espresso shadow-[var(--shadow-card)] outline-none transition-colors placeholder:text-taupe focus:border-gold"
+              placeholder="Pesquisar no cardápio"
+              className="h-12 w-full border-b border-espresso/30 bg-transparent pl-8 pr-10 text-base outline-none transition-colors placeholder:text-taupe focus:border-espresso [&::-webkit-search-cancel-button]:hidden"
             />
             {query && (
-              <button
-                type="button"
-                onClick={() => setQuery('')}
-                aria-label="Limpar pesquisa"
-                className="absolute right-2 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full text-taupe hover:text-espresso"
-              >
-                <X size={16} />
+              <button type="button" onClick={() => setQuery('')} aria-label="Limpar pesquisa" className="absolute right-0 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center text-taupe hover:text-espresso">
+                <X size={17} />
               </button>
             )}
           </label>
 
-          <LayoutGroup>
-            <div role="tablist" aria-label="Categorias" className="-mx-5 flex max-w-[100vw] gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:justify-center sm:overflow-visible sm:px-0">
-              {[{ id: ALL, name: 'Todos' }, ...categories].map((c) => {
-                const selected = active === c.id
-                return (
-                  <button
-                    key={c.id}
-                    role="tab"
-                    aria-selected={selected}
-                    onClick={() => setActive(c.id)}
-                    className={`relative h-11 shrink-0 rounded-full px-5 text-[0.72rem] font-semibold uppercase tracking-[0.18em] transition-colors ${
-                      selected ? 'text-cream' : 'text-brown hover:text-espresso'
-                    }`}
-                  >
-                    {selected && (
-                      <motion.span
-                        layoutId="cat-pill"
-                        className="absolute inset-0 rounded-full bg-espresso"
-                        transition={{ type: 'spring', stiffness: 400, damping: 34 }}
-                      />
-                    )}
-                    {!selected && <span className="absolute inset-0 rounded-full border border-sand" />}
-                    <span className="relative">{c.name}</span>
-                  </button>
-                )
-              })}
-            </div>
-          </LayoutGroup>
-        </Reveal>
+          <div role="tablist" aria-label="Categorias" className="-mx-5 flex gap-1 overflow-x-auto px-5 [scrollbar-width:none] sm:mx-0 sm:justify-center sm:px-0">
+            {[{ id: ALL, name: 'Todos' }, ...(state.status === 'ready' ? state.categories : [])].map((c) => {
+              const selected = active === c.id
+              return (
+                <button
+                  key={c.id}
+                  role="tab"
+                  aria-selected={selected}
+                  onClick={() => setActive(c.id)}
+                  className={`h-11 shrink-0 rounded-full px-4 text-[0.92rem] transition-colors ${
+                    selected ? 'bg-espresso text-cream' : 'text-cocoa hover:bg-cream-2'
+                  }`}
+                >
+                  {c.name}
+                </button>
+              )
+            })}
+          </div>
+        </div>
 
         {state.status === 'loading' && (
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true" aria-label="Carregando cardápio">
-            {Array.from({ length: 6 }, (_, i) => (
-              <ProductCardSkeleton key={i} />
+          <div className="mt-12 flex flex-col gap-8" aria-busy="true" aria-label="Carregando cardápio">
+            {Array.from({ length: 5 }, (_, i) => (
+              <div key={i} className="h-6 animate-pulse rounded-[3px] bg-sand/60 motion-reduce:animate-none" />
             ))}
           </div>
         )}
 
         {state.status === 'error' && (
-          <div role="alert" className="mx-auto flex max-w-md flex-col items-center gap-4 rounded-2xl border border-gold/40 bg-white/70 p-8 text-center">
-            <AlertTriangle className="text-gold-dark" />
-            <p className="font-display text-2xl text-espresso">Cardápio indisponível</p>
+          <div role="alert" className="mt-12 flex flex-col items-center gap-3 text-center">
+            <p className="serif text-2xl">Cardápio indisponível</p>
             <p className="text-sm text-brown">{state.message}</p>
             {state.kind !== 'config' && (
-              <Button variant="dark" onClick={retry}>
+              <Button variant="outline" onClick={retry} className="mt-2">
                 <RefreshCw size={15} /> Tentar novamente
               </Button>
             )}
@@ -120,26 +102,38 @@ export function MenuSection() {
         )}
 
         {state.status === 'ready' && (
-          <>
-            <p className="-mt-4 text-center text-xs uppercase tracking-[0.22em] text-taupe" aria-live="polite">
-              {filtered.length} {filtered.length === 1 ? 'produto' : 'produtos'}
+          <div className="mt-6">
+            <p className="sr-only" aria-live="polite">
+              {total} {total === 1 ? 'produto' : 'produtos'}
             </p>
-            <motion.div layout className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              <AnimatePresence mode="popLayout">
-                {filtered.map((p, i) => (
-                  <ProductCard key={p.id} product={p} index={i} categoryName={categoryName.get(p.category_id) ?? ''} />
-                ))}
-              </AnimatePresence>
-            </motion.div>
-            {filtered.length === 0 && (
-              <div className="flex flex-col items-center gap-4 py-10 text-center">
-                <p className="font-display text-2xl text-espresso">Nenhum produto encontrado</p>
-                <Button variant="outline-dark" onClick={() => { setQuery(''); setActive(ALL) }}>
+            <AnimatePresence mode="popLayout" initial={false}>
+              {groups.map(({ category, products }) => (
+                <section key={category.id} aria-labelledby={`cat-${category.slug}`} className="pt-10">
+                  <div className="flex items-center gap-4">
+                    <h3 id={`cat-${category.slug}`} className="serif text-[2rem] italic">
+                      {category.name}
+                    </h3>
+                    <span className="h-px flex-1 bg-espresso/25" />
+                  </div>
+                  <div className="divide-y divide-sand">
+                    <AnimatePresence mode="popLayout" initial={false}>
+                      {products.map((p) => (
+                        <MenuItem key={p.id} product={p} />
+                      ))}
+                    </AnimatePresence>
+                  </div>
+                </section>
+              ))}
+            </AnimatePresence>
+            {total === 0 && (
+              <div className="flex flex-col items-center gap-4 py-12 text-center">
+                <p className="serif text-2xl">Nenhum produto encontrado</p>
+                <Button variant="outline" onClick={() => { setQuery(''); setActive(ALL) }}>
                   Ver todo o cardápio
                 </Button>
               </div>
             )}
-          </>
+          </div>
         )}
       </div>
     </section>
