@@ -17,7 +17,7 @@ export const siteConfig = {
    * Formato internacional, só dígitos: 55 + DDD + número.
    * Exemplo de FORMATO (não é um número real): "5511999999999"
    */
-  whatsappNumber: '',
+  whatsappNumber: '558420303421',
 
   /** Instagram: apenas o usuário, sem @. Ex.: "casamoscou" */
   instagramHandle: '',
