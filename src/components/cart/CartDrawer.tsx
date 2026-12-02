@@ -7,7 +7,7 @@ import { useLockBody } from '../../hooks/useLockBody'
 import { cartSummary, lineTotal, MAX_QTY } from '../../lib/cart'
 import { formatBRL } from '../../lib/format'
 import { buildOrderMessage, buildWhatsAppUrl } from '../../lib/whatsapp'
-import { ProductImage } from '../menu/ProductImage'
+import { ProductVisual } from '../menu/ProductVisual'
 import { Button } from '../ui/Button'
 
 export function CartDrawer() {
@@ -116,7 +116,7 @@ export function CartDrawer() {
                           className="flex gap-4 overflow-hidden border-b border-sand/70 py-4"
                           data-testid="cart-item"
                         >
-                          <ProductImage src={item.imageUrl} alt="" className="h-16 w-16 shrink-0 rounded-[3px] object-cover" />
+                          <ProductVisual name={item.name} imageUrl={item.imageUrl} size="thumb" className="h-20 w-20 shrink-0 rounded-xl" />
                           <div className="flex min-w-0 flex-1 flex-col gap-2">
                             <div className="flex items-start justify-between gap-2">
                               <p className="serif text-xl leading-tight">{item.name}</p>
@@ -196,7 +196,7 @@ export function CartDrawer() {
                   )}
 
                   <Button
-                    variant="solid"
+                    variant="caramel"
                     className="w-full"
                     onClick={checkout}
                     disabled={!phone || !summary.canCheckout}
@@ -233,7 +233,7 @@ function QtyButton({ label, onClick, disabled, children }: { label: string; onCl
 
 function Notice({ children }: { children: React.ReactNode }) {
   return (
-    <p role="status" className="flex gap-2 rounded-[3px] bg-cream-2 p-3 text-[0.82rem] leading-relaxed text-cocoa">
+    <p role="status" className="flex gap-2 rounded-xl bg-cream-2 p-3 text-[0.82rem] leading-relaxed text-cocoa">
       <AlertCircle size={16} className="mt-0.5 shrink-0 text-brown" />
       <span>{children}</span>
     </p>

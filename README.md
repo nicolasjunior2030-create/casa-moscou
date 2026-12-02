@@ -136,7 +136,7 @@ openingHours: [],        // [{ days: '...', hours: '...' }]
 
 ## 7. Imagens dos produtos
 
-Os produtos ainda não têm fotografia: o cardápio é exibido só com tipografia, como um cardápio impresso. Quando houver fotos oficiais, preencha `products.image_url` (URL `https://`, por exemplo do Supabase Storage) e a foto aparece ao lado do item automaticamente.
+Sem fotografia, cada produto aparece com uma etiqueta da casa (selo com o nome sobre a cor da categoria). Quando houver fotos oficiais, preencha `products.image_url` (URL `https://`, por exemplo do Supabase Storage) e a foto aparece ao lado do item automaticamente.
 
 ## 8. Estrutura
 
@@ -148,9 +148,9 @@ src/
   context/                  ← estado do carrinho (persistido no localStorage)
   hooks/                    ← useMenu, useLockBody
   components/
-    layout/                 ← Header (com menu mobile), Footer
-    sections/               ← Hero, MenuSection, About, Contact
-    menu/                   ← MenuItem, ProductImage
+    layout/                 ← Header, IntroLoader, Footer
+    sections/               ← Hero (banner rotativo), Shortcuts, MenuSection, About, Contact
+    menu/                   ← ProductCard, ProductVisual (foto ou etiqueta da casa)
     cart/                   ← CartDrawer, CartFeedback (aviso + barra mobile)
     ui/                     ← Button, Logo, Reveal
 supabase/migrations/        ← SQL do banco

@@ -1,27 +1,31 @@
 @import 'tailwindcss';
 
 @theme {
-  --color-cream: #f4ede1;
-  --color-cream-2: #ebe2d3;
-  --color-sand: #dacdb6;
-  --color-beige: #c9b89c;
-  --color-taupe: #85725f;
-  --color-brown: #6a4a34;
-  --color-cocoa: #3a2a20;
-  --color-espresso: #2a1e16;
-  --color-ink: #1d150f;
-  --color-gold: #a8844f;
-  --color-gold-light: #cfb17c;
-  --color-gold-dark: #85663a;
+  --color-cream: #fbf6ef;
+  --color-cream-2: #f3eadf;
+  --color-sand: #e8dccd;
+  --color-beige: #d6c3ab;
+  --color-taupe: #8a7262;
+  --color-brown: #6b4a36;
+  --color-cocoa: #4a2a1c;
+  --color-espresso: #2c1810;
+  --color-ink: #1e100a;
+  --color-gold: #c08a3e;
+  --color-gold-light: #e2b874;
+  --color-gold-dark: #9a6a28;
+  --color-caramel: #c08a3e;
 
   --font-display: 'Cormorant Garamond', 'Times New Roman', serif;
   --font-sans: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --shadow-card: 0 1px 2px rgb(44 24 16 / 0.05), 0 8px 24px -12px rgb(44 24 16 / 0.18);
+  --shadow-lift: 0 2px 6px rgb(44 24 16 / 0.06), 0 22px 44px -18px rgb(44 24 16 / 0.32);
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
-    scroll-padding-top: 4.5rem;
+    scroll-padding-top: 6.5rem;
     -webkit-tap-highlight-color: transparent;
   }
   @media (prefers-reduced-motion: reduce) {
@@ -31,16 +35,15 @@
     @apply bg-cream font-sans text-espresso antialiased;
     overflow-x: clip;
   }
-  ::selection { @apply bg-gold/25 text-espresso; }
-  :focus-visible { outline: 2px solid var(--color-gold-dark); outline-offset: 3px; border-radius: 2px; }
+  ::selection { @apply bg-caramel/30 text-espresso; }
+  :focus-visible { outline: 2px solid var(--color-caramel); outline-offset: 3px; border-radius: 4px; }
   button { cursor: pointer; }
   button:disabled { cursor: not-allowed; }
 }
 
 @layer components {
-  .wrap { @apply mx-auto w-full max-w-5xl px-5 sm:px-8; }
-  .serif { @apply font-display font-medium; }
-  .label { @apply text-[0.72rem] font-semibold uppercase tracking-[0.14em] text-taupe; }
-  /* Pontilhado entre o nome e o preço, como em cardápio impresso */
+  .wrap { @apply mx-auto w-full max-w-6xl px-5 sm:px-8; }
+  .serif { @apply font-display font-semibold; }
+  .label { @apply text-[0.72rem] font-bold uppercase tracking-[0.16em] text-taupe; }
   .leader { @apply mx-2 min-w-6 flex-1 translate-y-[-0.3em] border-b border-dotted border-taupe/60; }
 }

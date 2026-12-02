@@ -9,29 +9,36 @@ export function Footer() {
   const instagram = getInstagramUrl()
 
   return (
-    <footer className="bg-espresso text-cream">
-      <div className="wrap flex flex-col gap-8 py-12 sm:flex-row sm:items-start sm:justify-between">
-        <Logo />
-        <nav aria-label="Rodapé" className="flex flex-wrap gap-x-8 gap-y-2 text-[0.95rem] text-cream/80">
+    <footer className="bg-ink text-cream">
+      <div className="wrap grid gap-10 py-14 sm:grid-cols-[1.4fr_1fr_1fr]">
+        <div className="flex flex-col items-start gap-4">
+          <Logo tone="light" />
+          <p className="max-w-xs text-sm leading-relaxed text-cream/60">Cardápio oficial da Casa Moscou. Monte seu pedido e envie pelo WhatsApp.</p>
+        </div>
+        <nav aria-label="Rodapé" className="flex flex-col gap-2">
+          <p className="mb-1 text-[0.72rem] font-bold uppercase tracking-[0.16em] text-gold-light">Navegação</p>
           {navLinks.map((l) => (
-            <a key={l.href} href={l.href} className="py-1 hover:text-cream">
+            <a key={l.href} href={l.href} className="w-fit py-1 text-[0.95rem] text-cream/75 hover:text-cream">
               {l.label}
             </a>
           ))}
+        </nav>
+        <div className="flex flex-col gap-2">
+          <p className="mb-1 text-[0.72rem] font-bold uppercase tracking-[0.16em] text-gold-light">Atendimento</p>
           {whatsapp && (
-            <a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noopener noreferrer" className="py-1 hover:text-cream">
+            <a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noopener noreferrer" className="w-fit py-1 text-[0.95rem] text-cream/75 hover:text-cream">
               WhatsApp
             </a>
           )}
           {instagram && (
-            <a href={instagram} target="_blank" rel="noopener noreferrer" className="py-1 hover:text-cream">
+            <a href={instagram} target="_blank" rel="noopener noreferrer" className="w-fit py-1 text-[0.95rem] text-cream/75 hover:text-cream">
               Instagram
             </a>
           )}
-        </nav>
+        </div>
       </div>
-      <div className="border-t border-cream/15">
-        <p className="wrap py-5 text-sm text-cream/55">
+      <div className="border-t border-cream/10">
+        <p className="wrap py-5 text-[0.8rem] text-cream/45">
           © {year} {siteConfig.name}. Todos os direitos reservados.
         </p>
       </div>
