@@ -1,5 +1,6 @@
 import { motion } from 'motion/react'
 import { useCart } from '../../context/cart-context'
+import { INTRO_OFFSET } from '../layout/intro'
 import { Button, ButtonLink } from '../ui/Button'
 
 export function Hero() {
@@ -14,7 +15,7 @@ export function Hero() {
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ duration: 0.7 }}
+        transition={{ duration: 0.7, delay: INTRO_OFFSET }}
         className="border border-espresso/80 p-1.5"
       >
         <div className="flex flex-col items-center border border-espresso/30 px-6 py-16 text-center sm:py-24">
@@ -22,7 +23,7 @@ export function Hero() {
           <motion.h1
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.1, ease: 'easeOut' }}
+            transition={{ duration: 0.8, delay: INTRO_OFFSET + 0.15, ease: 'easeOut' }}
             className="serif mt-5 text-[3.6rem] leading-[0.95] sm:text-[6rem]"
           >
             Casa Moscou
